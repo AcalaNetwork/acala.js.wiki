@@ -1,1 +1,144 @@
-acala.js
+<!-- TOC -->
+
+- [Getting Started](#getting-started)
+  - [Help us improve](#help-us-improve)
+  - [Installation](#installation)
+  - [Basics](#basics)
+    - [Create an Instance](#create-an-instance)
+    - [Examples](#examples)
+      - [Simple Connect](#simple-connect)
+      - [Account Balances](#account-balances)
+      - [Create an aUSD Loan](#create-an-ausd-loan)
+
+<!-- /TOC -->
+
+# Getting Started
+These sections would provide you the information needed to install the `@acala-network/api` package, understand the structures, and start using it. It is not a line-by-line documentation of all existing function calls.
+
+## Help us improve
+If you spot gaps in the information provided, or are uncertain about any areas, please [log an issue](https://github.com/AcalaNetwork/acala.js/issues), or make a pull request to help us improve so we can provide more effective documentations to people. 
+
+## Installation
+Install the API via
+```
+yarn add @acala-network/api@beta
+yarn add @polkadot/api@1.8.1
+```
+
+Only `@polkadot/api@1.8.1` and `@acala-network/api@beta` are supported. npm will be made available once it's feature complete and stable.
+
+## Basics
+For general `polkadot-js` interactions with the blockchain, e.g. state queries, PRC calls, keyring etc., please refer to the [`polkadot-js/api documentation`](https://polkadot.js.org/api/start/install.html) for more details. The `acala-network/api` provides types and other interactions specific to the Acala Network. 
+
+### Create an Instance
+```
+import { ApiPromise } from '@polkadot/api';
+import { WsProvider } from '@polkadot/rpc-provider';
+import { options } from '@acala-network/api';
+
+async function main() {
+    const provider = new WsProvider('wss://testnet-node-1.acala.laminar.one/ws');
+    const api = new ApiPromise(options({ provider }));
+    await api.isReady;
+
+    // use api
+}
+
+main()
+```
+
+### Examples
+
+#### Simple Connect
+```
+const { ApiPromise } = require('@polkadot/api');
+const { WsProvider } = require('@polkadot/rpc-provider');
+const { options } = require('@acala-network/api');
+
+async function main() {
+    const provider = new WsProvider('wss://node-6640517791634960384.jm.onfinality.io/ws');
+    const api = new ApiPromise(options({ provider }));
+    await api.isReady;
+
+    const [chain, nodeName, nodeVersion] = await Promise.all([
+        api.rpc.system.chain(),
+        api.rpc.system.name(),
+        api.rpc.system.version()
+      ]);
+    
+    console.log(`You are connected to chain ${chain} using ${nodeName} v${nodeVersion}`);
+    }
+
+main()
+```
+
+#### Account Balances
+Acala Network supports multi-currencies. Network native token (ACA) can be queried via system balance, where other tokens can be queried via `tokens`. Find supported currencies [here](https://github.com/AcalaNetwork/Acala/blob/master/modules/primitives/src/lib.rs).
+```
+const { ApiPromise } = require('@polkadot/api');
+const { WsProvider } = require('@polkadot/rpc-provider');
+const { options } = require('@acala-network/api');
+
+async function main() {
+    const provider = new WsProvider('wss://node-6640517791634960384.jm.onfinality.io/ws');
+    const api = new ApiPromise(options({ provider }));
+    await api.isReady;
+
+    const address = '5ChcBJcpSPojToxRCNSSYckpLkfPUg42o6wXv6Vo878Z54SR';
+    const accountData = await api.query.system.account(address);
+    console.log(accountData.toHuman());
+
+    const tokenData = await api.query.tokens.balance('XBTC', address);
+    console.log(tokenData.toHuman());
+}
+
+main()
+```
+
+#### Create an aUSD Loan
+When borrowing aUSD, a `debit` amount is stored on-chain to account for aUSD owed plus accumulated interest etc. A `debitExchangeRate` is provided to calculate exchange rate between aUSD and debit amount. 
+
+Read more on `keyring` [here](https://polkadot.js.org/api/start/keyring.html).
+```
+const { ApiPromise } = require('@polkadot/api');
+const { WsProvider } = require('@polkadot/rpc-provider');
+const { options } = require('@acala-network/api');
+
+const { Keyring } = require('@polkadot/api');
+
+async function main() {
+    const provider = new WsProvider('wss://node-6640517791634960384.jm.onfinality.io/ws'); // Mandala TC-2
+    const api = new ApiPromise(options({ provider }));
+    await api.isReady;
+
+    const keyring = new Keyring({ type: 'sr25519' });
+    const newPair = keyring.addFromUri('freedom');
+    const address = newPair.address;
+    console.log(newPair.address);
+
+    // Query ACA Token balance
+    const accountData = await api.query.system.account(address);
+    console.log(accountData.toHuman());
+
+    // Query other tokens e.g. XBTC balance
+    const tokenData = await api.query.tokens.balance('XBTC', address);
+    console.log(tokenData.toHuman());
+
+    // Query BTC price
+    const oracleData = await api.query.oracle.values('XBTC');
+    console.log(oracleData.toHuman());
+
+    const debitExData = await api.query.cdpEngine.debitExchangeRate('XBTC');
+    console.log(debitExData.toHuman());
+    
+    // Open an aUSD loan with XBTC as collateral
+    const collateralAmt = '1000000000000000000';
+    const debitAmt = '3635270000000000000000';
+    api.tx.honzon.updateLoan('XBTC', collateralAmt, debitAmt).signAndSend(newPair);
+    
+    const loanData = await api.query.loans.debits('XBTC', address);
+    console.log(loanData.toHuman());
+}
+
+main()
+```
