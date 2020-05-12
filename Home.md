@@ -9,6 +9,8 @@
       - [Simple Connect](#simple-connect)
       - [Account Balances](#account-balances)
       - [Create an aUSD Loan](#create-an-ausd-loan)
+      - [Monitor and bid for auctions](#monitor-and-bid-for-auctions)
+      - [Swap on DeX](#swap-on-dex)
 
 <!-- /TOC -->
 
@@ -147,3 +149,8 @@ async function main() {
 
 main()
 ```
+
+#### Monitor and bid for auctions
+
+#### Swap on DeX
+
