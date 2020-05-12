@@ -106,7 +106,7 @@ The same method `api.tx.honzon.adjustLoan` is used to payback the load, deposit 
 Read more on `keyring` [here](https://polkadot.js.org/api/start/keyring.html).
 Get test token [here](https://github.com/AcalaNetwork/Acala/wiki/1.-Get-Started#get-test-tokens).
 
-```
+```js
 const { ApiPromise } = require('@polkadot/api');
 const { WsProvider } = require('@polkadot/rpc-provider');
 const { options } = require('@acala-network/api');
@@ -153,4 +153,60 @@ main()
 #### Monitor and bid for auctions
 
 #### Swap on DeX
+```js
+const { ApiPromise } = require('@polkadot/api');
+const { WsProvider } = require('@polkadot/rpc-provider');
+const { options } = require('@acala-network/api');
+const { Fixed18, convertToFixed18, calcSwapTargetAmount } = require('@acala-network/app-util');
+
+const { Keyring } = require('@polkadot/api');
+
+async function main() {
+    const provider = new WsProvider('wss://testnet-node-1.acala.laminar.one/ws');
+    const api = new ApiPromise(options({ provider }));
+    await api.isReady;
+
+    const keyring = new Keyring({ type: 'sr25519' });
+    const newPair = keyring.addFromUri('yourinput');
+    const address = newPair.address;
+    console.log(newPair.address); // you need to get test tokens
+  	
+  	// DOT -> aUSD
+  	
+  	// Set Supply Amount
+  	const supply = 1
+    
+  	// Query Dex Pool
+  	const pool = await api.derive.dex.pool('DOT');
+  
+  	// Query Exchange Fee
+  	const exchangeFee = api.consts.dex.getExchangeFee;
+    
+  	// Calculate Target Currency Amount
+  	const target = calcSwapTargetAmount(
+      supply,
+      convertToFixed18(pool.base),
+      convertToFixed18(pool.other),
+      convertToFixed18(exchangeFee),
+      Fixed18.fromNature(0.005)
+    );
+  
+  	// Exec Exchange
+  	await api.tx.dex.swapCurrency(
+      'DOT',
+      Fixed18.fromNature(supply).innerToString(),
+      'AUSD',
+      target.innerToString()
+    ).signAndSend(newPair);
+
+    // Ensure Amount
+  	const dotAccount = await api.query.tokens.accounts('DOT', address);
+  	console.log(dotAccount.toHuman());
+  
+  	const aUSDAccount = await api.query.tokens.accounts('AUSD', address);
+  	console.log(aUSDAccount.toHuman());
+}
+
+main()
+```
 
