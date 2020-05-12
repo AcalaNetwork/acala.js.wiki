@@ -32,7 +32,7 @@ npm will be made available once it's feature complete and stable.
 For general `polkadot-js` interactions with the blockchain, e.g. state queries, PRC calls, keyring etc., please refer to the [`polkadot-js/api documentation`](https://polkadot.js.org/api/start/install.html) for more details. The `acala-network/api` provides types and other interactions specific to the Acala Network. 
 
 ### Create an Instance
-```
+```js
 import { ApiPromise } from '@polkadot/api';
 import { WsProvider } from '@polkadot/rpc-provider';
 import { options } from '@acala-network/api';
@@ -77,7 +77,7 @@ main()
 
 #### Account Balances
 Acala Network supports multi-currencies. Network native token (ACA) can be queried via system balance, where other tokens can be queried via `tokens`. Find supported currencies [here](https://github.com/AcalaNetwork/Acala/blob/master/modules/primitives/src/lib.rs).
-```
+```js
 const { ApiPromise } = require('@polkadot/api');
 const { WsProvider } = require('@polkadot/rpc-provider');
 const { options } = require('@acala-network/api');
@@ -141,7 +141,7 @@ async function main() {
     // Open an aUSD loan with XBTC as collateral
     const collateralAmt = '1000000000000000000';
     const debitAmt = '3635270000000000000000';
-    api.tx.honzon.adjustLoan('XBTC', collateralAmt, debitAmt).signAndSend(newPair);
+    await api.tx.honzon.adjustLoan('XBTC', collateralAmt, debitAmt).signAndSend(newPair);
     
     const loanData = await api.query.loans.debits('XBTC', address);
     console.log(loanData.toHuman());
@@ -171,40 +171,40 @@ async function main() {
     const address = newPair.address;
     console.log(newPair.address); // you need to get test tokens
   	
-  	// DOT -> aUSD
+    // DOT -> aUSD
   	
-  	// Set Supply Amount
-  	const supply = 1
+    // Set Supply Amount
+    const supply = 1
     
-  	// Query Dex Pool
-  	const pool = await api.derive.dex.pool('DOT');
+    // Query Dex Pool
+    const pool = await api.derive.dex.pool('DOT');
   
-  	// Query Exchange Fee
-  	const exchangeFee = api.consts.dex.getExchangeFee;
+    // Query Exchange Fee
+    const exchangeFee = api.consts.dex.getExchangeFee;
     
-  	// Calculate Target Currency Amount
-  	const target = calcSwapTargetAmount(
-      supply,
-      convertToFixed18(pool.base),
-      convertToFixed18(pool.other),
-      convertToFixed18(exchangeFee),
-      Fixed18.fromNature(0.005)
+    // Calculate Target Currency Amount
+    const target = calcSwapTargetAmount(
+        supply,
+        convertToFixed18(pool.base),
+        convertToFixed18(pool.other),
+        convertToFixed18(exchangeFee),
+        Fixed18.fromNature(0.005)
     );
   
-  	// Exec Exchange
-  	await api.tx.dex.swapCurrency(
-      'DOT',
-      Fixed18.fromNature(supply).innerToString(),
-      'AUSD',
-      target.innerToString()
+    // Exec Exchange
+    await api.tx.dex.swapCurrency(
+        'DOT',
+        Fixed18.fromNature(supply).innerToString(),
+        'AUSD',
+        target.innerToString()
     ).signAndSend(newPair);
 
     // Ensure Amount
-  	const dotAccount = await api.query.tokens.accounts('DOT', address);
-  	console.log(dotAccount.toHuman());
+    const dotAccount = await api.query.tokens.accounts('DOT', address);
+    console.log(dotAccount.toHuman());
   
-  	const aUSDAccount = await api.query.tokens.accounts('AUSD', address);
-  	console.log(aUSDAccount.toHuman());
+    const aUSDAccount = await api.query.tokens.accounts('AUSD', address);
+    console.log(aUSDAccount.toHuman());
 }
 
 main()
