@@ -53,7 +53,7 @@ main()
 Acala's public nodes and web socket info can be found [here](https://github.com/AcalaNetwork/Acala/wiki/1.-Get-Started#mandala-test-network).
 
 #### Simple Connect
-```
+```js
 const { ApiPromise } = require('@polkadot/api');
 const { WsProvider } = require('@polkadot/rpc-provider');
 const { options } = require('@acala-network/api');
