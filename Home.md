@@ -21,11 +21,10 @@ If you spot gaps in the information provided, or are uncertain about any areas, 
 ## Installation
 Install the API via
 ```
-yarn add @acala-network/api@beta
-yarn add @polkadot/api@1.8.1
+yarn add @polkadot/api @acala-network/api@beta
 ```
 
-Only `@polkadot/api@1.8.1` and `@acala-network/api@beta` are supported. npm will be made available once it's feature complete and stable.
+npm will be made available once it's feature complete and stable.
 
 ## Basics
 For general `polkadot-js` interactions with the blockchain, e.g. state queries, PRC calls, keyring etc., please refer to the [`polkadot-js/api documentation`](https://polkadot.js.org/api/start/install.html) for more details. The `acala-network/api` provides types and other interactions specific to the Acala Network. 
@@ -48,6 +47,8 @@ main()
 ```
 
 ### Examples
+
+Acala's public nodes and web socket info can be found [here](https://github.com/AcalaNetwork/Acala/wiki/1.-Get-Started#mandala-test-network).
 
 #### Simple Connect
 ```
@@ -98,7 +99,11 @@ main()
 #### Create an aUSD Loan
 When borrowing aUSD, a `debit` amount is stored on-chain to account for aUSD owed plus accumulated interest etc. A `debitExchangeRate` is provided to calculate exchange rate between aUSD and debit amount. 
 
+The same method `api.tx.honzon.adjustLoan` is used to payback the load, deposit more collateral or withdraw. 
+
 Read more on `keyring` [here](https://polkadot.js.org/api/start/keyring.html).
+Get test token [here](https://github.com/AcalaNetwork/Acala/wiki/1.-Get-Started#get-test-tokens).
+
 ```
 const { ApiPromise } = require('@polkadot/api');
 const { WsProvider } = require('@polkadot/rpc-provider');
@@ -112,16 +117,16 @@ async function main() {
     await api.isReady;
 
     const keyring = new Keyring({ type: 'sr25519' });
-    const newPair = keyring.addFromUri('freedom');
+    const newPair = keyring.addFromUri('yourinput');
     const address = newPair.address;
-    console.log(newPair.address);
+    console.log(newPair.address); // you need to get test tokens
 
     // Query ACA Token balance
     const accountData = await api.query.system.account(address);
     console.log(accountData.toHuman());
 
     // Query other tokens e.g. XBTC balance
-    const tokenData = await api.query.tokens.balance('XBTC', address);
+    const tokenData = await api.query.tokens.accounts('XBTC', address);
     console.log(tokenData.toHuman());
 
     // Query BTC price
@@ -134,7 +139,7 @@ async function main() {
     // Open an aUSD loan with XBTC as collateral
     const collateralAmt = '1000000000000000000';
     const debitAmt = '3635270000000000000000';
-    api.tx.honzon.updateLoan('XBTC', collateralAmt, debitAmt).signAndSend(newPair);
+    api.tx.honzon.adjustLoan('XBTC', collateralAmt, debitAmt).signAndSend(newPair);
     
     const loanData = await api.query.loans.debits('XBTC', address);
     console.log(loanData.toHuman());
