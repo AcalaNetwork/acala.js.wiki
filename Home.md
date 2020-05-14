@@ -151,7 +151,46 @@ main()
 ```
 
 #### Monitor and bid for auctions
+```js
+const { ApiPromise } = require('@polkadot/api');
+const { WsProvider } = require('@polkadot/rpc-provider');
+const { options } = require('@acala-network/api');
+const { Fixed18, convertToFixed18 } = require('@acala-network/app-util');
 
+const { Keyring } = require('@polkadot/api');
+
+async function main() {
+    const provider = new WsProvider('wss://node6640517791634960384.jm.onfinality.io/ws'); // Mandala TC-2
+    const api = new ApiPromise(options({ provider }));
+    await api.isReady;
+
+    const keyring = new Keyring({ type: 'sr25519' });
+    const newPair = keyring.addFromUri('yourinput');
+    const address = newPair.address;
+    console.log(newPair.address); // you need to get test tokens
+  	
+    const auctionId = 1;
+
+    // Query Collateral Auction Info of auction 1
+    const auction = api.query.auctionManager.collateralAuctions(auctionId);
+    console.log(auction.toHuman());
+  
+    // Query Auction Bid Info
+    const bid = api.query.auction.auctions(auctionId);
+    console.log(bid.toHuman());
+  
+    // Query minimumIncrementSize
+    const minimumIncrementSize = api.consts.auctionManager.minimumIncrementSize;
+  
+    // Calcaule Bit Amount
+    const bitAmount = convertFixed18(bid?.bid[2]).mul(Fixed18.fromNature(1).add(convertFixed18(minimumIncrementSize));
+  
+    // Bit
+    await api.tx.auction.bid(auctionId, bitAmount.innerToString()).signAndSend(newPair);
+}
+
+main()
+```
 #### Swap on DeX
 ```js
 const { ApiPromise } = require('@polkadot/api');
