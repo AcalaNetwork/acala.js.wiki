@@ -91,7 +91,7 @@ async function main() {
     const accountData = await api.query.system.account(address);
     console.log(accountData.toHuman());
 
-    const tokenData = await api.query.tokens.balance('XBTC', address);
+    const tokenData = await api.query.tokens.accounts(address, 'XBTC');
     console.log(tokenData.toHuman());
 }
 
@@ -128,7 +128,7 @@ async function main() {
     console.log(accountData.toHuman());
 
     // Query other tokens e.g. XBTC balance
-    const tokenData = await api.query.tokens.accounts('XBTC', address);
+    const tokenData = await api.query.tokens.accounts(address, 'XBTC');
     console.log(tokenData.toHuman());
 
     // Query BTC price
