@@ -233,9 +233,9 @@ async function main() {
     // Exec Exchange
     await api.tx.dex.swapCurrency(
         'DOT',
-        Fixed18.fromNature(supply).innerToString(),
+        Fixed18.fromNatural(supply).innerToString(),
         'AUSD',
-        Fixed18.fromNature(target).innerToString()
+        Fixed18.fromNatural(target).innerToString()
     ).signAndSend(newPair);
 
     // Ensure Amount
