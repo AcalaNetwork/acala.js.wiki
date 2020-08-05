@@ -239,10 +239,10 @@ async function main() {
     ).signAndSend(newPair);
 
     // Ensure Amount
-    const dotAccount = await api.query.tokens.accounts('DOT', address);
+    const dotAccount = await api.query.tokens.accounts(address, 'DOT');
     console.log(dotAccount.toHuman());
   
-    const aUSDAccount = await api.query.tokens.accounts('AUSD', address);
+    const aUSDAccount = await api.query.tokens.accounts(address, 'AUSD');
     console.log(aUSDAccount.toHuman());
 }
 
