@@ -235,7 +235,7 @@ async function main() {
         'DOT',
         Fixed18.fromNature(supply).innerToString(),
         'AUSD',
-        target.innerToString()
+        Fixed18.fromNature(target).innerToString()
     ).signAndSend(newPair);
 
     // Ensure Amount
