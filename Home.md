@@ -33,19 +33,18 @@ For general `polkadot-js` interactions with the blockchain, e.g. state queries, 
 
 ### Create an Instance
 ```js
-import { ApiPromise } from '@polkadot/api';
-import { WsProvider } from '@polkadot/rpc-provider';
-import { options } from '@acala-network/api';
+import { ApiPromise, WsProvider } from "@polkadot/api";
+import { options } from "@acala-network/api";
 
 async function main() {
-    const provider = new WsProvider('wss://testnet-node-1.acala.laminar.one/ws');
-    const api = new ApiPromise(options({ provider }));
-    await api.isReady;
+  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const api = new ApiPromise(options({ provider }));
+  await api.isReadyOrError;
 
-    // use api
+  // use api
 }
 
-main()
+main().then(() => process.exit(0));
 ```
 
 ### Examples
@@ -54,48 +53,92 @@ Acala's public nodes and web socket info can be found [here](https://github.com/
 
 #### Simple Connect
 ```js
-const { ApiPromise } = require('@polkadot/api');
-const { WsProvider } = require('@polkadot/rpc-provider');
-const { options } = require('@acala-network/api');
+import { options } from "@acala-network/api";
+import { ApiPromise, WsProvider } from "@polkadot/api";
 
 async function main() {
-    const provider = new WsProvider('wss://node-6640517791634960384.jm.onfinality.io/ws');
-    const api = new ApiPromise(options({ provider }));
-    await api.isReady;
+  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const api = new ApiPromise(options({ provider }));
+  await api.isReadyOrError;
 
-    const [chain, nodeName, nodeVersion] = await Promise.all([
-        api.rpc.system.chain(),
-        api.rpc.system.name(),
-        api.rpc.system.version()
-      ]);
-    
-    console.log(`You are connected to chain ${chain} using ${nodeName} v${nodeVersion}`);
-    }
+  const [chain, nodeName, nodeVersion] = await Promise.all([
+    api.rpc.system.chain(),
+    api.rpc.system.name(),
+    api.rpc.system.version(),
+  ]);
 
-main()
+  console.log(
+    `You are connected to chain ${chain} using ${nodeName} v${nodeVersion}`
+  );
+}
+
+main().then(() => process.exit(0));
 ```
 
 #### Account Balances
 Acala Network supports multi-currencies. Network native token (ACA) can be queried via system balance, where other tokens can be queried via `tokens`. Find supported currencies [here](https://github.com/AcalaNetwork/Acala/blob/master/modules/primitives/src/lib.rs).
 ```js
-const { ApiPromise } = require('@polkadot/api');
-const { WsProvider } = require('@polkadot/rpc-provider');
-const { options } = require('@acala-network/api');
+import { options } from "@acala-network/api";
+import { ApiPromise, WsProvider } from "@polkadot/api";
 
 async function main() {
-    const provider = new WsProvider('wss://node-6640517791634960384.jm.onfinality.io/ws');
-    const api = new ApiPromise(options({ provider }));
-    await api.isReady;
+  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const api = new ApiPromise(options({ provider }));
+  await api.isReadyOrError;
 
-    const address = '5ChcBJcpSPojToxRCNSSYckpLkfPUg42o6wXv6Vo878Z54SR';
-    const accountData = await api.query.system.account(address);
-    console.log(accountData.toHuman());
+  const address = "tFBV65Ts7wpQPxGM6PET9euNzp4pXdi9DVtgLZDJoFveR9F";
+  const accountData = await api.query.system.account(address);
+  console.log(accountData.toHuman());
 
-    const tokenData = await api.query.tokens.accounts(address, 'XBTC');
-    console.log(tokenData.toHuman());
+  const tokenData = await api.query.tokens.accounts(address, {
+    Token: "KSM",
+  });
+  console.log(tokenData.toHuman());
+}
+
+main().then(() => process.exit(0));
+```
+
+#### Transfer
+Acala Network can use balances.transfer(dest, value) for native token (ACA) transfers. It is also possible to transfer all token using currencies.transfer(dest, currency_id, amount)
+
+```js
+import { options } from "@acala-network/api";
+import { ApiPromise, WsProvider } from "@polkadot/api";
+import { createTestPairs } from "@polkadot/keyring/testingPairs";
+
+async function main() {
+  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const api = new ApiPromise(options({ provider }));
+  await api.isReadyOrError;
+
+  const testingPair = createTestPairs();
+
+  const fromAddress = testingPair.alice.address;
+  const toAddress = "rXMrmePtNnyZ61hvpjfEEZ1zmKzueUnTqijDncTzE8Wa2sJ";
+
+  const beforeAccountData = await api.query.system.account(fromAddress);
+  console.log(beforeAccountData.toHuman());
+
+  const hash = await api.tx.currencies
+    .transfer(
+      toAddress,
+      {
+        Token: "KSM",
+      },
+      "1000000000000"
+    )
+    .signAndSend(testingPair.alice);
+
+  console.log("Transfer sent with hash", hash.toHex());
 }
 
 main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.log(err);
+    process.exit(1);
+  });
 ```
 
 #### Create an aUSD Loan
