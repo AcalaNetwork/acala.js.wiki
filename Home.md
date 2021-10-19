@@ -23,7 +23,7 @@ If you spot gaps in the information provided, or are uncertain about any areas, 
 ## Installation
 Install the API via
 ```
-yarn add @polkadot/api @acala-network/api@beta
+yarn add @polkadot/api @acala-network/api
 ```
 
 npm will be made available once it's feature complete and stable.
@@ -37,7 +37,7 @@ import { ApiPromise, WsProvider } from "@polkadot/api";
 import { options } from "@acala-network/api";
 
 async function main() {
-  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const provider = new WsProvider("wss://karura.api.onfinality.io/public-ws");
   const api = new ApiPromise(options({ provider }));
   await api.isReadyOrError;
 
@@ -57,7 +57,7 @@ import { options } from "@acala-network/api";
 import { ApiPromise, WsProvider } from "@polkadot/api";
 
 async function main() {
-  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const provider = new WsProvider("wss://karura.api.onfinality.io/public-ws");
   const api = new ApiPromise(options({ provider }));
   await api.isReadyOrError;
 
@@ -82,7 +82,7 @@ import { options } from "@acala-network/api";
 import { ApiPromise, WsProvider } from "@polkadot/api";
 
 async function main() {
-  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const provider = new WsProvider("wss://karura.api.onfinality.io/public-ws");
   const api = new ApiPromise(options({ provider }));
   await api.isReadyOrError;
 
@@ -108,7 +108,7 @@ import { ApiPromise, WsProvider } from "@polkadot/api";
 import { createTestPairs } from "@polkadot/keyring/testingPairs";
 
 async function main() {
-  const provider = new WsProvider("wss://karura-test-node.laminar.codes/");
+  const provider = new WsProvider("wss://karura.api.onfinality.io/public-ws");
   const api = new ApiPromise(options({ provider }));
   await api.isReadyOrError;
 
@@ -157,7 +157,7 @@ const { options } = require('@acala-network/api');
 const { Keyring } = require('@polkadot/api');
 
 async function main() {
-    const provider = new WsProvider('wss://node-6640517791634960384.jm.onfinality.io/ws'); // Mandala TC-2
+    const provider = new WsProvider('wss://karura.api.onfinality.io/public-ws');
     const api = new ApiPromise(options({ provider }));
     await api.isReady;
 
@@ -203,7 +203,7 @@ const { Fixed18, convertToFixed18 } = require('@acala-network/app-util');
 const { Keyring } = require('@polkadot/api');
 
 async function main() {
-    const provider = new WsProvider('wss://node6640517791634960384.jm.onfinality.io/ws'); // Mandala TC-2
+    const provider = new WsProvider('wss://karura.api.onfinality.io/public-ws');
     const api = new ApiPromise(options({ provider }));
     await api.isReady;
 
@@ -244,7 +244,7 @@ const { Fixed18, convertToFixed18, calcSwapTargetAmount } = require('@acala-netw
 const { Keyring } = require('@polkadot/api');
 
 async function main() {
-    const provider = new WsProvider('wss://testnet-node-1.acala.laminar.one/ws');
+    const provider = new WsProvider('wss://karura.api.onfinality.io/public-ws');
     const api = new ApiPromise(options({ provider }));
     await api.isReady;
 
