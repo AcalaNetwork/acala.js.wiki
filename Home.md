@@ -76,7 +76,7 @@ main().then(() => process.exit(0));
 ```
 
 #### Account Balances
-Acala Network supports multi-currencies. Network native token (ACA) can be queried via system balance, where other tokens can be queried via `tokens`. Find supported currencies [here](https://github.com/AcalaNetwork/Acala/blob/master/modules/primitives/src/lib.rs).
+Acala Network supports multi-currencies. Network native token (ACA) can be queried via system balance, where other tokens can be queried via `tokens`. Find supported currencies [here](https://github.com/AcalaNetwork/Acala/blob/master/primitives/src/currency.rs#L182-L207).
 ```js
 import { options } from "@acala-network/api";
 import { ApiPromise, WsProvider } from "@polkadot/api";
@@ -94,7 +94,18 @@ async function main() {
     Token: "KSM",
   });
   console.log(tokenData.toHuman());
-}
+
+  // LCDOT
+  const liquidCrowdloanData = await api.query.tokens.account(address, { LiquidCrowdloan: 13 });
+  console.log(liquidCrowdloanData.toHuman());
+
+  // taiKSM
+  const stableAssetPoolData = await api.query.tokens.account(address, { StableAssetPool: 0 });
+  console.log(stableAssetPoolData.toHuman());
+
+  // RMRK
+  const foreignAssetData = await api.query.tokens.account(address, { ForeignAsset: 0 });
+  console.log(foreignAssetData.toHuman());
 
 main().then(() => process.exit(0));
 ```
