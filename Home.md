@@ -106,6 +106,7 @@ async function main() {
   // RMRK
   const foreignAssetData = await api.query.tokens.account(address, { ForeignAsset: 0 });
   console.log(foreignAssetData.toHuman());
+}
 
 main().then(() => process.exit(0));
 ```
